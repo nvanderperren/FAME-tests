@@ -1,5 +1,22 @@
 # FAME-tests
 
+> **Archived project.** This repository is no longer maintained. The instructions
+> below document how the project was run; they will not work unmodified on current
+> systems. See *Environments* for details.
+
+## Environments
+
+Two environments have been recorded:
+
+| File | Date | Python | torch | detectron2 commit | Platform |
+|---|---|---|---|---|---|
+| `requirements.txt` | early 2021 | 3.8 | 1.7.1 | `f6388d0` | Linux / Intel macOS |
+| `requirements-2023-macos-arm64.txt` | Sept 2023 | 3.9.6 | 2.0.1 | `8c4a333` | macOS, Apple Silicon |
+
+The original 2021 environment does not install on Apple Silicon (no torch 1.7.1
+builds) and requires Python 3.8, which is end-of-life. The 2023 rebuild uses newer
+package versions; results may differ slightly from the original runs.
+
 ## Getting started
 
 ### Install
@@ -10,11 +27,18 @@ Clone this repository:
 git clone https://github.com/nvanderperren/FAME-tests.git && cd FAME-tests
 ```
 
-Install all neceassary python packages. __!IMPORTANT!__ use Python 3.8, some packages don't support Python 3.9.
+Create a virtual environment with the Python version listed above, then install
+in this order:
 
 ```bash
-pip3 install -r requirements.txt
+export SKLEARN_ALLOW_DEPRECATED_SKLEARN_PACKAGE_INSTALL=True   # pyfacy depends on the deprecated 'sklearn' package
+grep -v detectron2 requirements.txt > /tmp/req.txt
+pip install -r /tmp/req.txt
+pip install --no-build-isolation "$(grep detectron2 requirements.txt)"
 ```
+
+Known issues with the 2021 environment: PyYAML 5.1 does not build with recent
+setuptools/Cython.
 
 ### Prepare dataset (Kunstenpunt only)
 
